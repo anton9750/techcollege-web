@@ -92,7 +92,7 @@ const LessonRow = styled.a<{ $active?: boolean }>`
   font-size: 13.5px;
   font-weight: 600;
   background: ${({ $active }) => ($active ? '#2E2156' : 'transparent')};
-  border: 1px solid ${({ theme, $active }) => ($active ? '#4C3A8A' : 'transparent')};
+  border: 1px solid ${({ $active }) => ($active ? '#4C3A8A' : 'transparent')};
 
   &:hover {
     background: ${({ theme }) => theme.card};

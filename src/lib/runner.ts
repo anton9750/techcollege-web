@@ -72,10 +72,10 @@ export function htmlDoc(body: string): string {
 
 /* --------------------------- script loading --------------------------- */
 
-const scriptCache: Record<string, Promise<boolean>> = {};
+const scriptCache: Record<string, Promise<boolean> | undefined> = {};
 
 export function loadScript(url: string): Promise<boolean> {
-  if (scriptCache[url]) return scriptCache[url];
+  if (url in scriptCache) return scriptCache[url]!;
   scriptCache[url] = new Promise<boolean>((resolve, reject) => {
     const s = document.createElement('script');
     s.src = url;

@@ -35,14 +35,10 @@ export type TodayMetric =
   | 'lessons' | 'quizPass' | 'quizTotal' | 'challenges' | 'xpToday' | 'notes'
   | 'codelab' | 'studyMin' | 'projects' | 'snippets' | 'perfectQuiz';
 
-export interface GameEvent {
-  /** Toast kind → toast colour; 'notif' instead creates a notification. */
-  kind: 'toast' | 'notif';
-  tone?: 'green' | 'amber' | '';
-  text: string;
-  title?: string;
-  body?: string;
-}
+/** Toast kind → toast colour; 'notif' instead creates a notification. */
+export type GameEvent =
+  | { kind: 'toast'; tone?: 'green' | 'amber' | ''; text: string }
+  | { kind: 'notif'; title: string; body: string };
 
 /* ------------------------------ defaults ------------------------------ */
 

@@ -1199,6 +1199,7 @@ export const functions: FunctionEntry[] = [
     "params": "callback, delay ms, extra args",
     "ret": "Timeout id (number/browser, object/Node)",
     "example": "const t = setTimeout(save, 500); clearTimeout(t);",
+    "output": "save() runs once after ~500ms, unless cleared first",
     "use": "Debounce, retries, deferred work.",
     "mistake": "Forgetting clear in debounce/cleanup → zombie callbacks after unmount. Store id, clear on cleanup."
   },
@@ -1211,6 +1212,7 @@ export const functions: FunctionEntry[] = [
     "params": "callback, interval ms, args",
     "ret": "Interval id",
     "example": "const t = setInterval(updateClock, 1000);",
+    "output": "updateClock() runs every 1000ms until clearInterval(t)",
     "use": "Clocks, polling (prefer recursive setTimeout for async work).",
     "mistake": "Intervals drift and pile up overlaps — for async polling use setTimeout chains (next run scheduled after completion)."
   },
@@ -1223,6 +1225,7 @@ export const functions: FunctionEntry[] = [
     "params": "initial value or lazy initializer fn",
     "ret": "[currentValue, stableSetter]",
     "example": "const [n, setN] = useState(0)",
+    "output": "n is 0 on first render; setN(5) re-renders with n === 5",
     "use": "Any dynamic UI value: counts, toggles, inputs.",
     "mistake": "Mutating state (arr.push) — always create new collections. Stale reads: use updater form for dependent updates."
   },
@@ -1235,6 +1238,7 @@ export const functions: FunctionEntry[] = [
     "params": "setup fn (optional cleanup), dependency array",
     "ret": "void",
     "example": "useEffect(() => { const t = setTimeout(save, 300); return () => clearTimeout(t); }, [text])",
+    "output": "save() fires 300ms after the last change to text; pending timers are cleared on re-run/unmount",
     "use": "Syncing with external systems ONLY (DOM, network, timers).",
     "mistake": "Using effects to derive state from props (setX(prop) in effect) — derive during render or key by prop. Missing deps → stale closures."
   },
@@ -1247,6 +1251,7 @@ export const functions: FunctionEntry[] = [
     "params": "Context object",
     "ret": "Context value",
     "example": "const theme = useContext(ThemeContext)",
+    "output": "theme holds the nearest <ThemeContext.Provider value={...}> value",
     "use": "Theme, auth, locale — genuinely global plumbing.",
     "mistake": "One mega-context re-rendering everything — split contexts by change frequency; memoize provider values."
   },
@@ -1259,6 +1264,7 @@ export const functions: FunctionEntry[] = [
     "params": "initial current value",
     "ret": "Ref object (stable identity)",
     "example": "const inputRef = useRef(null); inputRef.current?.focus()",
+    "output": "inputRef.current is the <input> DOM node after mount; focus() focuses it",
     "use": "DOM access, storing ids without re-renders.",
     "mistake": "Reading/writing ref.current during render for derived values — use state/effects for render-affecting data."
   },
@@ -1271,6 +1277,7 @@ export const functions: FunctionEntry[] = [
     "params": "reducer fn, initial state (or init fn)",
     "ret": "[state, dispatch]",
     "example": "dispatch({ type: 'add', item })",
+    "output": "reducer(state, { type: 'add', item }) runs and state becomes its return value",
     "use": "Forms, carts, wizards — multi-field interdependent state.",
     "mistake": "Impure reducers (mutating state, side effects inside) — reducers must be pure; effects happen in handlers."
   },
@@ -1283,6 +1290,7 @@ export const functions: FunctionEntry[] = [
     "params": "factory fn, deps",
     "ret": "Cached value",
     "example": "const total = useMemo(() => sum(items), [items])",
+    "output": "total recomputes only when items changes; same reference otherwise",
     "use": "Expensive derivations proven hot by Profiler.",
     "mistake": "Memoizing cheap math 'just in case' — the cache itself costs. Measure first."
   },
@@ -1295,6 +1303,7 @@ export const functions: FunctionEntry[] = [
     "params": "callback, deps",
     "ret": "Stable callback",
     "example": "const save = useCallback(() => persist(id), [id])",
+    "output": "save keeps the same function identity across renders until id changes",
     "use": "Passing handlers to React.memo children.",
     "mistake": "Expecting useCallback alone to stop re-renders — children also need memo + stable props."
   },
@@ -1307,6 +1316,7 @@ export const functions: FunctionEntry[] = [
     "params": "none",
     "ret": "String like «:r0:»",
     "example": "const id = useId(); <label htmlFor={id}>",
+    "output": "id is a stable string like \":r0:\", matching across server and client render",
     "use": "Form field ids, aria-describedby targets.",
     "mistake": "Using useId as list key — ids are for DOM/a11y linkage, keys must reflect item identity."
   },
@@ -1318,6 +1328,8 @@ export const functions: FunctionEntry[] = [
     "syntax": "const [isPending, start] = useTransition(); const dv = useDeferredValue(q)",
     "params": "update fn / value",
     "ret": "[pending, startTransition] / lagging value",
+    "example": "start(() => setResults(filter(query))); const dv = useDeferredValue(query)",
+    "output": "isPending is true while the heavy update renders in the background; dv briefly lags behind query",
     "use": "Search filters over big lists, tab switches with heavy content.",
     "mistake": "Wrapping urgent feedback (button press states) in transitions — defeats perceived responsiveness. Urgent stays urgent."
   },
@@ -1329,6 +1341,8 @@ export const functions: FunctionEntry[] = [
     "syntax": "type Draft = Partial<User>",
     "params": "object type T",
     "ret": "{ [K in keyof T]?: T[K] }",
+    "example": "function update(id: string, patch: Partial<User>) {}",
+    "output": "patch may omit any User field: { name: 'Ann' } type-checks",
     "use": "PATCH bodies, edit forms, defaults merging.",
     "mistake": "Partial of nested objects is shallow — nested fields stay required. Use DeepPartial custom types when needed."
   },
@@ -1340,6 +1354,8 @@ export const functions: FunctionEntry[] = [
     "syntax": "type Full = Required<Draft>; type Lock = Readonly<User>",
     "params": "object type T",
     "ret": "Transformed type",
+    "example": "const full: Full = { ...draft, id: '1' } as Full; const lock: Lock = user",
+    "output": "Full has every User field mandatory; lock's properties are read-only at compile time",
     "use": "Finalizing drafts; immutable props/config.",
     "mistake": "Readonly is compile-time only — runtime mutation still works in JS. Freeze at runtime if required."
   },
@@ -1351,6 +1367,8 @@ export const functions: FunctionEntry[] = [
     "syntax": "type Pub = Pick<User, 'id' | 'name'>",
     "params": "type T, key union K",
     "ret": "Subset type",
+    "example": "type Pub = Pick<User, 'id' | 'name'>; type Priv = Omit<User, 'password'>",
+    "output": "Pub has only id and name; Priv has every User field except password",
     "use": "Public DTOs from internal models; form field subsets.",
     "mistake": "Omit with 'id | string' accidentally picks wrong — K must be keyof T literals; typos are compile errors (good)."
   },
@@ -1362,6 +1380,8 @@ export const functions: FunctionEntry[] = [
     "syntax": "type Scores = Record<string, number>",
     "params": "key type K, value type V",
     "ret": "Object type",
+    "example": "const scores: Record<string, number> = { ann: 10 }",
+    "output": "scores.ann is 10; scores.bob is undefined but typed as number (unsound without noUncheckedIndexedAccess)",
     "use": "lookup tables, i18n bundles, count maps.",
     "mistake": "Record<string, number> allows ANY string key — no autocomplete/typo safety. Union keys for closed sets."
   },
@@ -1373,6 +1393,8 @@ export const functions: FunctionEntry[] = [
     "syntax": "type Teal = Exclude<Color, 'red'>",
     "params": "union T, member(s) U",
     "ret": "Filtered union",
+    "example": "type Teal = Exclude<'red' | 'teal', 'red'>; type Reds = Extract<'red' | 'teal', 'red'>",
+    "output": "Teal is 'teal'; Reds is 'red'",
     "use": "Variant narrowing, handler subsets.",
     "mistake": "Exclude uses assignability — Exclude<'a'|'b', string> removes both (both assignable to string). Know distribution."
   },
@@ -1384,6 +1406,8 @@ export const functions: FunctionEntry[] = [
     "syntax": "ReturnType<typeof fn>; Awaited<Promise<User>>",
     "params": "type / function type",
     "ret": "Derived type",
+    "example": "type R = ReturnType<typeof fetchUser>; type A = Awaited<R>",
+    "output": "R is Promise<User>; A unwraps it to User",
     "use": "API typing, mocking props from functions, async unwrapping.",
     "mistake": "ReturnType of overloaded fns gives LAST overload — usually fine, know it. Awaited on non-promises returns T unchanged."
   }

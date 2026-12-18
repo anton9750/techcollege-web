@@ -174,10 +174,10 @@ export const Chip = styled.span<{ $tone?: ChipTone }>`
           : $tone === 'amber'
             ? '#FDE68A'
             : theme.muted};
-  ${({ $tone, theme }) => $tone === 'purple' && `border: 1px solid #4C3A8A;`}
-  ${({ $tone, theme }) => $tone === 'green' && `border: 1px solid #166534;`}
-  ${({ $tone, theme }) => $tone === 'blue' && `border: 1px solid #075985;`}
-  ${({ $tone, theme }) => $tone === 'amber' && `border: 1px solid #92400E;`}
+  ${({ $tone }) => $tone === 'purple' && `border: 1px solid #4C3A8A;`}
+  ${({ $tone }) => $tone === 'green' && `border: 1px solid #166534;`}
+  ${({ $tone }) => $tone === 'blue' && `border: 1px solid #075985;`}
+  ${({ $tone }) => $tone === 'amber' && `border: 1px solid #92400E;`}
   ${({ $tone, theme }) => $tone === 'default' && `border: 1px solid ${theme.border};`}
 `;
 
@@ -197,7 +197,7 @@ const BarFill = styled.div<{ $pct: number; $tone?: 'green' | 'amber' }>`
   width: ${({ $pct }) => `${Math.max(0, Math.min(100, $pct))}%`};
   border-radius: 99px;
   transition: width 0.6s ease;
-  background: ${({ theme, $tone }) =>
+  background: ${({ $tone }) =>
     $tone === 'green'
       ? 'linear-gradient(90deg,#16A34A,#22C55E)'
       : $tone === 'amber'

@@ -462,7 +462,7 @@ export function Topbar({ hash }: { hash: string }): ReactNode {
   }, [hash]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
+    const onKey = (e: globalThis.KeyboardEvent): void => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSearchOpen(true);
